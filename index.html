@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Cards - IA en Éducation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: white;
+        }
+
+        .card-back {
+            background: #f8f9fa;
+            transform: rotateY(180deg);
+        }
+
+        .card-front h2 {
+            color: #667eea;
+            font-size: 1.5em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .card-front p {
+            color: #333;
+            font-size: 1.1em;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .card-back p {
+            color: #333;
+            font-size: 1em;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-flip {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-flip:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-prev, .btn-next {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-prev:hover, .btn-next:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .counter {
+            background: white;
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .hint {
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .card {
+                height: 350px;
+            }
+
+            .card-face {
+                padding: 20px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📘 Cadre de l'IA en Éducation - Flash Cards</h1>
+        
+        <div class="card-container">
+            <div class="card" id="card">
+                <div class="card-face card-front">
+                    <h2>Question</h2>
+                    <p id="question"></p>
+                </div>
+                <div class="card-face card-back">
+                    <p id="answer"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-prev" onclick="previousCard()">← Précédent</button>
+            <button class="btn-flip" onclick="flipCard()">Retourner la carte</button>
+            <button class="btn-next" onclick="nextCard()">Suivant →</button>
+        </div>
+
+        <div class="controls" style="margin-top: 15px;">
+            <div class="counter">
+                <span id="current">1</span> / <span id="total">9</span>
+            </div>
+        </div>
+
+        <p class="hint">💡 Cliquez sur la carte ou le bouton pour révéler la réponse</p>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                question: "À partir de quel niveau les élèves peuvent-ils utiliser des IA génératives en classe ?",
+                answer: "À partir de la 4ᵉ, de manière encadrée, expliquée et accompagnée par l'enseignant. Au lycée, ils peuvent les utiliser de manière autonome dans un cadre d'apprentissage et de formation explicitement défini par l'enseignant, et si cela présente une plus-value pédagogique."
+            },
+            {
+                question: "Peut-on demander aux élèves de créer un compte personnel sur une IA générative grand public ?",
+                answer: "Non, il est strictement interdit de demander aux élèves de créer un compte personnel auprès de services d'IA générative accessibles au grand public."
+            },
+            {
+                question: "Quelles données peut-on saisir dans une IA générative grand public ?",
+                answer: "Uniquement des données qui peuvent être rendues publiques : textes officiels, ressources éducatives libres, données statistiques anonymisées, œuvres du domaine public. Jamais de données confidentielles ou personnelles."
+            },
+            {
+                question: "Un élève utilise une IA générative pour faire son devoir sans autorisation. Est-ce une fraude ?",
+                answer: "Oui, l'utilisation d'une IA générative pour réaliser tout ou partie d'un devoir sans autorisation explicite de l'enseignant et sans travail personnel d'appropriation constitue une fraude."
+            },
+            {
+                question: "Peut-on utiliser des logiciels de détection de contenus générés par IA générative ?",
+                answer: "Non, ce n'est pas recommandé. Ces logiciels manquent de fiabilité et pourraient pénaliser à tort un élève."
+            },
+            {
+                question: "En tant qu'enseignant, puis-je utiliser l'IA générative pour préparer mes cours ?",
+                answer: "Oui, vous pouvez utiliser l'IA générative pour la préparation de cours, l'idéation, la différenciation, l'évaluation, etc., sous votre responsabilité. Les productions générées doivent être vérifiées et croisées avec d'autres sources."
+            },
+            {
+                question: "En tant qu'enseignant, puis-je utiliser l'IA générative pour corriger mes copies ?",
+                answer: "Le document le mentionne comme usage possible (aide à la correction), mais attention : les copies contiennent des données personnelles (noms, travaux d'élèves). Vous ne pouvez PAS les saisir dans une IA générative grand public. En pratique, cet usage est donc très limité voire inapproprié."
+            },
+            {
+                question: "Quel est le principe de frugalité concernant l'IA générative ?",
+                answer: "L'IA générative ne doit être utilisée que si aucune autre solution moins coûteuse écologiquement ne répond au besoin. Une requête IA générative est 10 fois plus énergivore qu'une recherche web classique."
+            },
+            {
+                question: "Quelles sont les obligations de transparence lors de l'usage de l'IA générative pour une décision éducative ?",
+                answer: "Toute décision prise à l'aide d'une IA générative doit faire l'objet d'une communication explicite sur son rôle et la façon dont elle a été utilisée, avec une supervision humaine obligatoire."
+            },
+            {
+                question: "Quel est le principe fondamental concernant l'usage pédagogique de l'IA générative ?",
+                answer: "L'IA générative ne doit être utilisée que lorsqu'une plus-value pédagogique est avérée. Elle doit être au service des apprentissages, jamais en substitution de l'effort intellectuel des élèves, mais en assistance encadrée par l'enseignant."
+            }
+        ];
+
+        let currentIndex = 0;
+        const card = document.getElementById('card');
+        const questionEl = document.getElementById('question');
+        const answerEl = document.getElementById('answer');
+        const currentEl = document.getElementById('current');
+        const totalEl = document.getElementById('total');
+
+        function loadCard() {
+            card.classList.remove('flipped');
+            questionEl.textContent = flashcards[currentIndex].question;
+            answerEl.textContent = flashcards[currentIndex].answer;
+            currentEl.textContent = currentIndex + 1;
+        }
+
+        function flipCard() {
+            card.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < flashcards.length - 1) {
+                currentIndex++;
+                loadCard();
+            }
+        }
+
+        function previousCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard();
+            }
+        }
+
+        card.addEventListener('click', flipCard);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        totalEl.textContent = flashcards.length;
+        loadCard();
+    </script>
+</body>
+</html>
